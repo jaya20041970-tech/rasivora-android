@@ -1,0 +1,37 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.rasivora.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.rasivora.app'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        debug {
+            // GitHub Actions uses the standard debug keystore to produce an installable test APK.
+        }
+    }
+
+    buildTypes {
+        release {
+            // This creates an installable APK for testing/sharing.
+            // For Google Play publishing, create and use your own private release keystore.
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
