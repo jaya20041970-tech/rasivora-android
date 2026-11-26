@@ -7,6 +7,9 @@
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:label="RASIVORA"
+        android:icon="@drawable/rasivora_logo"
+android:roundIcon="@drawable/rasivora_logo"
+       android:icon="@drawable/rasivora_logo" 
         android:theme="@style/AppTheme"
         android:supportsRtl="true">
         <activity
