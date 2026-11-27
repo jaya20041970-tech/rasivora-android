@@ -51,11 +51,34 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
-        run: gradle --no-daemon assembleRelease
+      - name: Build Signed APK & Play Store AAB
+        id: build_step
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS_B64" | base64 -d > /tmp/rasivora-release.jks
+            export RASIVORA_KEYSTORE_PATH="/tmp/rasivora-release.jks"
+            export RASIVORA_KEYSTORE_PASSWORD="$KS_PASS"
+            export RASIVORA_KEY_ALIAS="rasivora_key"
+            export RASIVORA_KEY_PASSWORD="$KS_PASS"
+            gradle --no-daemon assembleRelease bundleRelease
+            echo "has_aab=true" >> "$GITHUB_OUTPUT"
+          else
+            gradle --no-daemon assembleRelease
+            echo "has_aab=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: RASIVORA-Android-APK
           path: app/build/outputs/apk/release/app-release.apk
+
+      - name: Upload Play Store AAB
+        if: steps.build_step.outputs.has_aab == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: RASIVORA-PlayStore-AAB
+          path: app/build/outputs/bundle/release/app-release.aab
