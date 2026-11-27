@@ -21,6 +21,31 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Generate Android Launcher Icons
+        run: |
+          if ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          fi
+          SRC="app/src/main/res/drawable/rasi.jpg"
+          RES="app/src/main/res"
+          mkdir -p "$RES/mipmap-mdpi" "$RES/mipmap-hdpi" "$RES/mipmap-xhdpi" "$RES/mipmap-xxhdpi" "$RES/mipmap-xxxhdpi" "$RES/mipmap-anydpi-v26" "$RES/drawable-nodpi" "$RES/values"
+          convert "$SRC" -resize 48x48 PNG32:"$RES/mipmap-mdpi/ic_launcher.png"
+          convert "$SRC" -resize 72x72 PNG32:"$RES/mipmap-hdpi/ic_launcher.png"
+          convert "$SRC" -resize 96x96 PNG32:"$RES/mipmap-xhdpi/ic_launcher.png"
+          convert "$SRC" -resize 144x144 PNG32:"$RES/mipmap-xxhdpi/ic_launcher.png"
+          convert "$SRC" -resize 192x192 PNG32:"$RES/mipmap-xxxhdpi/ic_launcher.png"
+          cp "$RES/mipmap-mdpi/ic_launcher.png" "$RES/mipmap-mdpi/ic_launcher_round.png"
+          cp "$RES/mipmap-hdpi/ic_launcher.png" "$RES/mipmap-hdpi/ic_launcher_round.png"
+          cp "$RES/mipmap-xhdpi/ic_launcher.png" "$RES/mipmap-xhdpi/ic_launcher_round.png"
+          cp "$RES/mipmap-xxhdpi/ic_launcher.png" "$RES/mipmap-xxhdpi/ic_launcher_round.png"
+          cp "$RES/mipmap-xxxhdpi/ic_launcher.png" "$RES/mipmap-xxxhdpi/ic_launcher_round.png"
+          convert "$SRC" -resize 276x276 -gravity center -background "#025332" -extent 432x432 PNG32:"$RES/drawable-nodpi/rasivora_fg.png"
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="rasivora_bg">#025332</color>\n</resources>\n' > "$RES/values/colors.xml"
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/rasivora_bg" />\n    <foreground android:drawable="@drawable/rasivora_fg" />\n</adaptive-icon>\n' > "$RES/mipmap-anydpi-v26/ic_launcher.xml"
+          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+          rm -f "$SRC"
+          sed -i 's|android:icon="@drawable/rasi"|android:icon="@mipmap/ic_launcher"|g; s|android:roundIcon="@drawable/rasi"|android:roundIcon="@mipmap/ic_launcher_round"|g' app/src/main/AndroidManifest.xml
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
