@@ -15,16 +15,25 @@ android {
     }
 
     signingConfigs {
-        debug {
-            // GitHub Actions uses the standard debug keystore to produce an installable test APK.
+        release {
+            def ksPath = System.getenv("RASIVORA_KEYSTORE_PATH")
+            if (ksPath != null && !ksPath.trim().isEmpty()) {
+                storeFile file(ksPath)
+                storePassword System.getenv("RASIVORA_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("RASIVORA_KEY_ALIAS")
+                keyPassword System.getenv("RASIVORA_KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         release {
-            // This creates an installable APK for testing/sharing.
-            // For Google Play publishing, create and use your own private release keystore.
-            signingConfig signingConfigs.debug
+            def ksPath = System.getenv("RASIVORA_KEYSTORE_PATH")
+            if (ksPath != null && !ksPath.trim().isEmpty()) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
             minifyEnabled false
             shrinkResources false
         }
